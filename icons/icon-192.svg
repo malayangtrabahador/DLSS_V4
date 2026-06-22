@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#0F6E56"/>
+  <!-- Main pole -->
+  <line x1="96" y1="28" x2="96" y2="164" stroke="white" stroke-width="10" stroke-linecap="round"/>
+  <!-- Primary crossarm -->
+  <line x1="60" y1="60" x2="132" y2="60" stroke="white" stroke-width="8" stroke-linecap="round"/>
+  <!-- Secondary crossarm -->
+  <line x1="66" y1="84" x2="126" y2="84" stroke="white" stroke-width="6" stroke-linecap="round"/>
+  <!-- Tap line branching right -->
+  <line x1="96" y1="110" x2="148" y2="148" stroke="rgba(255,255,255,0.6)" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 5"/>
+  <!-- Tap pole -->
+  <circle cx="150" cy="150" r="7" fill="white" opacity="0.85"/>
+  <!-- Guy wire left -->
+  <line x1="96" y1="72" x2="54" y2="130" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <!-- GPS ping top right -->
+  <circle cx="152" cy="38" r="11" fill="#9FE1CB" opacity="0.9"/>
+  <circle cx="152" cy="38" r="5" fill="white"/>
+</svg>

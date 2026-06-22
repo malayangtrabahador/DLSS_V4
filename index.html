@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F6E56">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DLSS">
+<title>DLSS v2.0 – Distribution Line Survey System</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.svg">
+<style>
+:root {
+  --teal-50:#E1F5EE; --teal-100:#9FE1CB; --teal-200:#5DCAA5;
+  --teal-400:#1D9E75; --teal-600:#0F6E56; --teal-800:#085041; --teal-900:#04342C;
+  --amber-50:#FAEEDA; --amber-100:#FAC775; --amber-400:#BA7517; --amber-600:#854F0B;
+  --gray-50:#F1EFE8; --gray-100:#D3D1C7; --gray-200:#B4B2A9;
+  --gray-400:#888780; --gray-600:#5F5E5A; --gray-800:#444441; --gray-900:#2C2C2A;
+  --blue-50:#E6F1FB; --blue-400:#378ADD; --blue-600:#185FA5;
+  --red-50:#FCEBEB; --red-100:#F5BEBE; --red-400:#E24B4A; --red-600:#A32D2D; --red-800:#791F1F;
+  --green-50:#EAF3DE; --green-400:#639922; --green-600:#3B6D11;
+  --bg:#f4f7f5; --surface:#ffffff; --border:rgba(0,0,0,0.09); --text:#1a1a1a; --text-muted:#5F5E5A;
+  --radius:12px; --radius-sm:8px; --shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);}
+#app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;position:relative;}
+
+/* ── Header ── */
+.app-header{background:var(--teal-600);color:#fff;padding:12px 16px 10px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.app-logo{font-size:19px;font-weight:700;letter-spacing:1px;}
+.app-version{font-size:10px;background:rgba(255,255,255,0.2);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle;}
+.app-subtitle{font-size:10px;opacity:.72;letter-spacing:.2px;}
+.app-header-right{margin-left:auto;display:flex;align-items:center;gap:6px;}
+.header-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.28);color:#fff;border-radius:8px;padding:5px 7px;cursor:pointer;display:flex;align-items:center;gap:4px;font-size:11px;}
+.project-badge{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);color:#fff;font-size:11px;padding:3px 8px;border-radius:20px;cursor:pointer;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.route-badge{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.85);font-size:10px;padding:2px 7px;border-radius:20px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── Pages ── */
+.page{display:none;flex:1;overflow-y:auto;}
+.page.active{display:flex;flex-direction:column;}
+
+/* ── Bottom Nav ── */
+.bottom-nav{display:flex;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 2px 9px;cursor:pointer;color:var(--text-muted);font-size:9px;gap:3px;border:none;background:none;transition:color .15s;}
+.nav-item.active{color:var(--teal-600);}
+.nav-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:10px 16px;overflow:hidden;box-shadow:var(--shadow);}
+.card-header{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:13px;font-weight:600;color:var(--teal-800);display:flex;align-items:center;gap:6px;}
+.card-body{padding:14px 16px;}
+
+/* ── Form ── */
+.form-group{margin-bottom:13px;}
+.form-label{display:block;font-size:11px;color:var(--text-muted);font-weight:500;margin-bottom:4px;letter-spacing:.3px;}
+.form-control{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);background:#fff;-webkit-appearance:none;transition:border-color .15s;}
+.form-control:focus{outline:none;border-color:var(--teal-400);}
+select.form-control{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;}
+.inline-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-section{font-size:11px;font-weight:600;color:var(--teal-600);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px;}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:opacity .15s,transform .1s;white-space:nowrap;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--teal-600);color:#fff;}
+.btn-secondary{background:var(--gray-50);color:var(--text);border:1px solid var(--border);}
+.btn-danger{background:var(--red-600);color:#fff;}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn-block{width:100%;}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ── List ── */
+.list-item{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+.list-item:last-child{border-bottom:none;}
+.list-item:active{background:var(--gray-50);}
+.list-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.list-icon.teal{background:var(--teal-50);color:var(--teal-600);}
+.list-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.list-body{flex:1;min-width:0;}
+.list-title{font-size:14px;font-weight:500;}
+.list-sub{font-size:11px;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── Badges ── */
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500;}
+.badge-teal{background:var(--teal-50);color:var(--teal-800);}
+.badge-amber{background:var(--amber-50);color:var(--amber-600);}
+.badge-red{background:var(--red-50);color:var(--red-800);}
+.badge-gray{background:var(--gray-50);color:var(--gray-600);}
+.badge-green{background:var(--green-50);color:var(--green-600);}
+.badge-blue{background:var(--blue-50);color:var(--blue-600);}
+
+/* ── Stats ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px;}
+.stat-card{background:var(--gray-50);border-radius:var(--radius-sm);padding:9px 12px;}
+.stat-label{font-size:10px;color:var(--text-muted);font-weight:500;text-transform:uppercase;letter-spacing:.4px;}
+.stat-value{font-size:22px;font-weight:600;color:var(--teal-800);margin-top:2px;line-height:1.1;}
+.stat-unit{font-size:12px;font-weight:400;color:var(--text-muted);}
+
+/* ── Section label ── */
+.section-label{font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.6px;text-transform:uppercase;padding:14px 16px 6px;}
+
+/* ── Empty state ── */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;gap:12px;}
+.empty-icon{width:54px;height:54px;background:var(--teal-50);border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.empty-icon svg{width:26px;height:26px;stroke:var(--teal-400);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.empty-title{font-size:15px;font-weight:600;}
+.empty-sub{font-size:13px;color:var(--text-muted);}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:72px;right:20px;width:52px;height:52px;background:var(--teal-600);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,110,86,.4);cursor:pointer;border:none;z-index:100;transition:transform .1s;}
+.fab:active{transform:scale(.93);}
+.fab svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ── Modal ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,16px);}
+.modal-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px;margin:12px auto 4px;}
+.modal-header{padding:8px 16px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.modal-title{font-size:16px;font-weight:600;}
+.modal-body{padding:16px;}
+.modal-actions{display:flex;gap:10px;padding:0 16px 16px;}
+
+/* ── GPS ── */
+.gps-row{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--teal-50);border-radius:var(--radius-sm);margin-bottom:12px;flex-wrap:wrap;}
+.gps-dot{width:8px;height:8px;border-radius:50%;background:var(--teal-400);flex-shrink:0;}
+.gps-dot.acquiring{animation:pulse 1.2s infinite;}
+.gps-text{font-size:12px;color:var(--teal-800);flex:1;line-height:1.4;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ── Chips ── */
+.chip-group{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{padding:5px 11px;border-radius:20px;font-size:12px;border:1.5px solid var(--border);cursor:pointer;color:var(--text-muted);background:#fff;transition:all .15s;}
+.chip.selected{background:var(--teal-50);border-color:var(--teal-400);color:var(--teal-800);font-weight:500;}
+
+/* ── Angle rec ── */
+.angle-rec{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;display:flex;flex-direction:column;gap:3px;}
+
+/* ── Span table ── */
+.span-table{width:100%;border-collapse:collapse;font-size:12px;}
+.span-table th{font-size:10px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:0 8px 8px;text-align:left;}
+.span-table td{padding:7px 8px;border-top:1px solid var(--border);}
+.span-table tr:first-child td{border-top:none;}
+.span-highlight td{background:var(--amber-50);}
+.mono{font-family:'SF Mono','Fira Mono',monospace;color:var(--teal-800);}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--gray-900);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;z-index:500;opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none;}
+#toast.show{opacity:1;}
+
+/* ── Utility ── */
+.mt-2{margin-top:8px;} .text-sm{font-size:13px;} .text-muted{color:var(--text-muted);} .fw-600{font-weight:600;}
+.flex{display:flex;} .items-center{align-items:center;} .gap-2{gap:8px;} .justify-between{justify-content:space-between;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ── HEADER ── -->
+<header class="app-header">
+  <div>
+    <span class="app-logo">DLSS</span><span class="app-version">v2.0</span>
+    <div class="app-subtitle">Distribution Line Survey &amp; Staking System</div>
+  </div>
+  <div class="app-header-right">
+    <button class="header-btn" onclick="goToPDF()" title="PDF Report">
+      <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      PDF
+    </button>
+    <button class="header-btn" onclick="goToExport()" title="Google Earth">
+      <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+    </button>
+    <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end">
+      <div class="project-badge" onclick="showProjectPicker()" id="activeProjectBadge">No project</div>
+      <div class="route-badge" id="activeRouteBadge">No route</div>
+    </div>
+  </div>
+</header>
+
+<!-- ── PAGES ── -->
+<div class="page active" id="page-projects">
+  <div class="section-label">Projects</div>
+  <div id="projectList"></div>
+  <button class="fab" onclick="openProjectModal()">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+</div>
+
+<div class="page" id="page-poles">
+  <div id="polesContent"></div>
+  <button class="fab" onclick="openPoleModal()">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+</div>
+
+<div class="page" id="page-spans">
+  <div id="spansContent"></div>
+</div>
+
+<div class="page" id="page-angles">
+  <div id="anglesContent"></div>
+</div>
+
+<div class="page" id="page-sketch">
+  <div id="sketchContent"></div>
+</div>
+
+<div class="page" id="page-export">
+  <div id="exportContent"></div>
+</div>
+
+<div class="page" id="page-pdf">
+  <div id="pdfContent"></div>
+</div>
+
+<!-- ── BOTTOM NAV (6 items) ── -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchPage('projects',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Projects
+  </button>
+  <button class="nav-item" onclick="switchPage('poles',this)">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><path d="M8 6h8M9 10h6M10 14h4"/></svg>
+    Poles
+  </button>
+  <button class="nav-item" onclick="switchPage('spans',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>
+    Spans
+  </button>
+  <button class="nav-item" onclick="switchPage('angles',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 19L12 5l9 14"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+    Angles
+  </button>
+  <button class="nav-item" onclick="switchPage('sketch',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8l4 4-4 4"/></svg>
+    Sketch
+  </button>
+  <button class="nav-item" onclick="switchPage('export',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+    Export
+  </button>
+</nav>
+</div><!-- /#app -->
+
+<!-- ══ MODALS ══════════════════════════════════════════════════════════════ -->
+
+<!-- PROJECT MODAL -->
+<div class="modal-overlay" id="projectModal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <span class="modal-title" id="projectModalTitle">New Project</span>
+    <button class="btn btn-sm btn-secondary" onclick="closeModal('projectModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <input type="hidden" id="editProjectId">
+    <div class="inline-form-row">
+      <div class="form-group">
+        <label class="form-label">Project Number</label>
+        <input class="form-control" id="pProjectNo" placeholder="LE-2024-001">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date Surveyed</label>
+        <input class="form-control" type="date" id="pDate">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Project Name</label>
+      <input class="form-control" id="pProjectName" placeholder="Line Extension – Sitio Mabini">
+    </div>
+    <div class="inline-form-row">
+      <div class="form-group">
+        <label class="form-label">Barangay</label>
+        <input class="form-control" id="pBarangay" placeholder="Brgy.">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Municipality</label>
+        <input class="form-control" id="pMunicipality" placeholder="Municipality">
+      </div>
+    </div>
+    <div class="inline-form-row">
+      <div class="form-group">
+        <label class="form-label">Feeder</label>
+        <input class="form-control" id="pFeeder" placeholder="FDR-31">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Engineer</label>
+        <input class="form-control" id="pEngineer" placeholder="Engineer name">
+      </div>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-secondary" style="flex:1" onclick="closeModal('projectModal')">Cancel</button>
+    <button class="btn btn-primary" style="flex:2" onclick="saveProject()">Save Project</button>
+  </div>
+</div>
+</div>
+
+<!-- ROUTE MODAL -->
+<div class="modal-overlay" id="routeModal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <span class="modal-title" id="routeModalTitle">Add Route</span>
+    <button class="btn btn-sm btn-secondary" onclick="closeModal('routeModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <input type="hidden" id="editRouteId">
+    <div class="inline-form-row">
+      <div class="form-group">
+        <label class="form-label">Route ID</label>
+        <input class="form-control" id="rRouteId" placeholder="R01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Route Type</label>
+        <select class="form-control" id="rRouteType">
+          <option>Main Line</option>
+          <option>Lateral</option>
+          <option>Tap Line</option>
+          <option>Feeder Extension</option>
+          <option>Service Drop</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Route Name</label>
+      <input class="form-control" id="rRouteName" placeholder="e.g. Main Line, Tap to Purok 3">
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-secondary" style="flex:1" onclick="closeModal('routeModal')">Cancel</button>
+    <button class="btn btn-primary" style="flex:2" onclick="saveRoute()">Save Route</button>
+  </div>
+</div>
+</div>
+
+<!-- POLE MODAL -->
+<div class="modal-overlay" id="poleModal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header">
+    <span class="modal-title" id="poleModalTitle">Add Pole</span>
+    <button class="btn btn-sm btn-secondary" onclick="closeModal('poleModal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <input type="hidden" id="editPoleId">
+
+    <!-- GPS Status -->
+    <div class="gps-row" id="gpsStatus" style="flex-wrap:wrap;gap:6px">
+      <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
+        <div class="gps-dot acquiring" id="gpsDot"></div>
+        <span class="gps-text" id="gpsText">Acquiring GPS…</span>
+      </div>
+      <button class="btn btn-sm btn-secondary" onclick="stopGPS();startGPS()" style="font-size:11px;padding:4px 8px">⟳ Retry</button>
+    </div>
+
+    <!-- Pole Identification -->
+    <div class="form-section">Pole Identification</div>
+    <div class="inline-form-row">
+      <div class="form-group">
+        <label class="form-label">Pole Number (Editable)</label>
+        <input class="form-control" id="polePoleNo" placeholder="F11-001">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Construction Status</label>
+        <select class="form-control" id="poleConstrStatus">
+          <option>Proposed</option>
+          <option>For Approval</option>
+          <option>Approved</option>
+          <option>Staked</option>
+          <option>Constructed</option>
+          <option>Energized</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- GPS Coordinates -->
+    <div class="form-section">GPS Coordinates</div>
+    <div class="inline-form-row">
+      <div class="form-group">
+        <label class="form-label">Latitude</label>
+        <input class="form-control" id="poleLat" placeholder="10.0000000" type="number" step="0.0000001">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Longitude</label>
+        <input class="form-control" id="poleLng" placeholder="124.0000000" type="number" step="0.0000001">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Elevation (m)</label>
+      <input class="form-control" id="poleElev" placeholder="0.0" type="number" step="0.1">
+    </div>
+
+    <!-- Pole Type -->
+    <div class="form-section">Pole Type</div>
+    <div class="chip-group" id="poleTypeChips">
+      <div class="chip selected" data-type="Tangent"     onclick="selectChip(this,'Tangent')">Tangent</div>
+      <div class="chip"         data-type="Angle"        onclick="selectChip(this,'Angle')">Angle</div>
+      <div class="chip"         data-type="Dead-end"     onclick="selectChip(this,'Dead-end')">Dead-end</div>
+      <div class="chip"         data-type="Transformer"  onclick="selectChip(this,'Transformer')">Transformer</div>
+      <div class="chip"         data-type="Tapping"      onclick="selectChip(this,'Tapping')">Tapping</div>
+      <div class="chip"         data-type="Riser"        onclick="selectChip(this,'Riser')">Riser</div>
+    </div>
+
+    <!-- Pole Specs -->
+    <div class="form-section">Pole Specifications</div>
+    <div class="inline-form-row">
+      <div class="form-group">
+        <label class="form-label">Pole Class</label>
+        <select class="form-control" id="polePoleClass">
+          <option>Class 1</option><option selected>Class 2</option><option>Class 3</option>
+          <option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pole Height</label>
+        <select class="form-control" id="polePoleHeight">
+          <option>7.5m (25ft)</option><option selected>9.0m (30ft)</option><option>10.5m (35ft)</option>
+          <option>12.0m (40ft)</option><option>13.5m (45ft)</option><option>15.0m (50ft)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Pole Material</label>
+      <select class="form-control" id="polePoleMaterial">
+        <option>Wood (Molave)</option><option>Wood (Yakal)</option><option>Wood (Apitong)</option>
+        <option selected>Concrete (Spun)</option><option>Concrete (Solid)</option>
+        <option>Steel (Tubular)</option><option>Steel (Angle)</option><option>Fiberglass</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Remarks (optional)</label>
+      <input class="form-control" id="poleRemarks" placeholder="Notes, obstructions, etc.">
+    </div>
+
+    <!-- Tapping pole action -->
+    <div id="createTapBtn" style="display:none;background:var(--blue-50);border:1.5px solid var(--blue-400);border-radius:var(--radius-sm);padding:10px 14px;align-items:center;gap:10px;margin-top:4px;">
+      <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--blue-600)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M12 12l8 4"/></svg>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:var(--blue-800)">Create Tap Route</div>
+        <div style="font-size:11px;color:var(--blue-600)">Save pole first, then create a new route branching from this pole</div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-secondary" style="flex:1" onclick="closeModal('poleModal')">Cancel</button>
+    <button class="btn btn-primary" style="flex:2" onclick="savePole()">Save Pole</button>
+  </div>
+</div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-header"><span class="modal-title">Confirm Delete</span></div>
+  <div class="modal-body">
+    <p id="confirmMsg" class="text-sm"></p>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-secondary" style="flex:1" onclick="closeModal('confirmModal')">Cancel</button>
+    <button class="btn btn-danger" style="flex:1" id="confirmOkBtn">Delete</button>
+  </div>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══ SCRIPTS ══════════════════════════════════════════════════════════════ -->
+<script src="js/db.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/app.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/poles.js"></script>
+<script src="js/spans.js"></script>
+<script src="js/angles.js"></script>
+<script src="js/sketch.js"></script>
+<script src="js/export.js"></script>
+<script src="js/pdf.js"></script>
+<script>
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+</script>
+</body>
+</html>
